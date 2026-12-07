@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FAQ Maker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+:root{
+  --bg:#f1efff;--card:#fff;--ink:#17133a;--muted:#5d5985;--line:#dcd7fb;--accent:#5b3df5;--accent-ink:#fff;--soft:#e8e4ff;--glow:rgba(91,61,245,.22);--ghost:rgba(91,61,245,.07);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e0c22;--card:#19163a;--ink:#ece9ff;--muted:#a29dd1;--line:#2c2860;--accent:#9d8bff;--accent-ink:#0e0c22;--soft:#241f55;--glow:rgba(157,139,255,.25);--ghost:rgba(157,139,255,.08);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0c22;--card:#19163a;--ink:#ece9ff;--muted:#a29dd1;--line:#2c2860;--accent:#9d8bff;--accent-ink:#0e0c22;--soft:#241f55;--glow:rgba(157,139,255,.25);--ghost:rgba(157,139,255,.08);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;min-height:100vh;overflow-x:hidden}
+main{position:relative;max-width:680px;margin:0 auto;padding:64px 20px 80px}
+.mark{position:absolute;top:-30px;right:-10px;font-size:min(62vw,360px);font-weight:800;line-height:1;color:var(--ghost);pointer-events:none;user-select:none}
+h1{position:relative;font-size:clamp(2.3rem,8vw,3.8rem);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:0 0 14px}
+.lede{position:relative;margin:0 0 30px;color:var(--muted);font-size:1.08rem;max-width:44ch}
+
+form{position:relative;display:flex;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:7px 7px 7px 22px;transition:border-color .15s,box-shadow .15s}
+form:focus-within{border-color:var(--accent);box-shadow:0 0 0 5px var(--glow)}
+input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:1.05rem}
+input::placeholder{color:var(--muted);opacity:.8}
+button{font:inherit;cursor:pointer}
+.go{border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:600;padding:12px 24px;transition:transform .12s,opacity .15s}
+.go:hover{transform:translateY(-1px)}.go:active{transform:none}.go:disabled{opacity:.55;cursor:wait;transform:none}
+.go:focus-visible,.chip:focus-visible,.q:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.chips{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 14px;font-size:.92rem;transition:background .15s,border-color .15s}
+.chip:hover{background:var(--soft);border-color:var(--accent)}
+
+#out{position:relative;margin-top:44px}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 16px}
+.head h2{margin:0;font-size:1.45rem;letter-spacing:-.02em;font-weight:800;overflow-wrap:anywhere}
+.head span{color:var(--muted);font-size:.9rem;white-space:nowrap}
+
+.faq{display:grid;gap:12px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:20px;transition:border-color .2s,box-shadow .25s;animation:rise .35s ease both}
+.item.open{border-color:var(--accent);box-shadow:0 10px 30px var(--glow)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.q{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 18px 18px 22px;font-weight:600;font-size:1.06rem;line-height:1.35;border-radius:18px}
+.q:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ic{flex:none;position:relative;width:32px;height:32px;border-radius:50%;background:var(--soft);transition:background .2s,transform .3s}
+.ic::before,.ic::after{content:"";position:absolute;left:9px;right:9px;top:15px;height:2px;border-radius:1px;background:var(--accent);transition:background .2s}
+.ic::after{transform:rotate(90deg)}
+.item.open .ic{background:var(--accent);transform:rotate(135deg)}
+.item.open .ic::before,.item.open .ic::after{background:var(--accent-ink)}
+.a{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s ease,visibility 0s linear .3s}
+.item.open .a{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s ease,visibility 0s}
+.a>div{overflow:hidden}
+.a p{margin:0;padding:0 64px 22px 22px;color:var(--muted);max-width:62ch}
+
+.skel{height:62px;border-radius:20px;background:linear-gradient(90deg,var(--soft) 25%,var(--card) 50%,var(--soft) 75%);background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.msg{padding:18px 22px;border:2px dashed var(--line);border-radius:20px;color:var(--muted)}
+@media (max-width:480px){.go{padding:12px 16px}.a p{padding-right:22px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="mark" aria-hidden="true">?</div>
+  <h1>Type a topic. Get the FAQ.</h1>
+  <p class="lede">Name anything you want to understand and the questions people ask most appear with short answers.</p>
+
+  <form id="f" autocomplete="off">
+    <input id="topic" type="text" maxlength="120" placeholder="e.g. Solar panels, Photosynthesis, Learning guitar" aria-label="Topic">
+    <button class="go" id="go" type="submit">Make FAQ</button>
+  </form>
+  <div class="chips" id="chips"></div>
+
+  <section id="out" aria-live="polite"></section>
+</main>
+
+<script>
+(function(){
+  var form=document.getElementById('f'),input=document.getElementById('topic'),go=document.getElementById('go'),out=document.getElementById('out'),chips=document.getElementById('chips');
+  var ctl=null;
+
+  ['How vaccines work','Starting a podcast','Black holes','Budgeting basics'].forEach(function(t){
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;
+    b.onclick=function(){input.value=t;form.requestSubmit();};
+    chips.appendChild(b);
+  });
+
+  function showMsg(t){out.replaceChildren();var d=document.createElement('div');d.className='msg';d.textContent=t;out.appendChild(d);}
+  function showLoading(){out.replaceChildren();var w=document.createElement('div');w.className='faq';for(var i=0;i<5;i++){var s=document.createElement('div');s.className='skel';s.style.animationDelay=(i*.1)+'s';w.appendChild(s);}out.appendChild(w);}
+
+  var copy={
+    bad_key:'The API key is missing or wrong. Check the server setup.',
+    rate_limited:'Too many requests right now. Wait a moment and try again.',
+    bad_format:'The answer came back in a broken format. Press Make FAQ to try again.',
+    network:'Could not reach the server. Is it running?'
+  };
+
+  function render(topic,items){
+    out.replaceChildren();
+    var head=document.createElement('div');head.className='head';
+    var h=document.createElement('h2');h.textContent=topic;
+    var c=document.createElement('span');c.textContent=items.length+' questions';
+    head.append(h,c);
+    var list=document.createElement('div');list.className='faq';
+    var all=[];
+    items.forEach(function(it,i){
+      var item=document.createElement('div');item.className='item';item.style.animationDelay=(i*.06)+'s';
+      var hd=document.createElement('h3');hd.style.cssText='margin:0;font-size:inherit';
+      var b=document.createElement('button');b.className='q';b.type='button';b.id='q'+i;b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','a'+i);
+      var qt=document.createElement('span');qt.textContent=it.q;
+      var ic=document.createElement('span');ic.className='ic';ic.setAttribute('aria-hidden','true');
+      b.append(qt,ic);hd.appendChild(b);
+      var a=document.createElement('div');a.className='a';a.id='a'+i;a.setAttribute('role','region');a.setAttribute('aria-labelledby','q'+i);
+      var inner=document.createElement('div'),p=document.createElement('p');p.textContent=it.a;inner.appendChild(p);a.appendChild(inner);
+      item.append(hd,a);list.appendChild(item);all.push(item);
+      b.onclick=function(){
+        var open=!item.classList.contains('open');
+        all.forEach(function(o){o.classList.remove('open');o.querySelector('.q').setAttribute('aria-expanded','false');});
+        if(open){item.classList.add('open');b.setAttribute('aria-expanded','true');}
+      };
+    });
+    out.append(head,list);
+  }
+
+  form.addEventListener('submit',async function(e){
+    e.preventDefault();
+    var topic=input.value.trim();
+    if(!topic)return;
+    if(ctl)ctl.abort();
+    ctl=new AbortController();
+    go.disabled=true;go.textContent='Writing\u2026';showLoading();
+    try{
+      var res=await fetch('/api/faq',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:topic}),signal:ctl.signal});
+      var data=await res.json().catch(function(){return {};});
+      if(!res.ok)throw {code:data.error||'unknown'};
+      var items=(Array.isArray(data.items)?data.items:[]).filter(function(x){return x&&typeof x.q==='string'&&typeof x.a==='string';});
+      if(!items.length)showMsg('Nothing to ask about that one. Try a clearer topic.');
+      else render(topic,items);
+    }catch(err){
+      if(err&&err.name==='AbortError')return;
+      var code=err&&err.code?err.code:'network';
+      showMsg(copy[code]||'Something went wrong while writing the FAQ. Press Make FAQ to try again.');
+    }finally{
+      go.disabled=false;go.textContent='Make FAQ';
+    }
+  });
+})();
+</script>
+</body>
+</html>
